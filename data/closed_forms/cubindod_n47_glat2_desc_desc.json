@@ -1,0 +1,33 @@
+{
+ "record": "cubindod_n47_glat2_desc_desc",
+ "piece": "cube",
+ "container": "dodecahedron",
+ "n": 47,
+ "s0": 2.23606864258853,
+ "tol": 5.477225577664137e-05,
+ "contacts": {
+  "w": 60,
+  "vf": 2296,
+  "ee": 208
+ },
+ "equations": 2611,
+ "variables": 330,
+ "rank": 328,
+ "kernel": 2,
+ "kernel_s_component": 3.8332276414902516e-19,
+ "converged": true,
+ "residual": "9.93e-131",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.32e-130",
+ "family": false,
+ "digits": 117,
+ "s": "2.23606797749978969640917366873127623544061835961152572427089724541052092563780489941441440837878227496950817615077378",
+ "poly": [
+  1,
+  0,
+  -5
+ ],
+ "closed_form": "√5"
+}
