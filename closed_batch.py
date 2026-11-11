@@ -1,6 +1,7 @@
 # 閉じた式の一括処理：python closed_batch.py <known | unknown | confirm | ID ...> [--jobs 12] [--redo] [--quick] [--name 名前]
 #   known   ：platonic-packing の SUMMARY.csv で閉じた式（closed_form_conjecture）があるもの。向こうの式と突き合わせる（検算）
 #   unknown ：閉じた式がないもの
+#   improved：data/improved/index.tsv（record_id・file・origin_n 列）に並べた自分で用意した配置。結果は data/closed_forms_improved/<record_id>.json（向こうの記録の分と混ぜない）
 #   confirm ：--quick（60 桁のふるい分け）で多項式が出たものを、通常の設定（120 桁・解き直しあり）で確かめ直す
 #   各 ID で algebraic3d.py を子プロセスで走らせる（窓は出さない。並列数の既定は CPU − 4）。
 #   ログは data/logs/runs/<ID>.log、結果は data/closed_forms/<ID>.json（済んでいる ID は --redo がなければ飛ばす）、
@@ -16,19 +17,26 @@ ap.add_argument("--redo", action="store_true"); ap.add_argument("--quick", actio
 args = ap.parse_args()
 
 rows = {r["record_id"]: r for r in csv.DictReader(open(os.path.join(PP, "records", "SUMMARY.csv"), encoding="utf-8"))}
-if args.what == ["known"]: ids = [k for k, r in rows.items() if r["closed_form_conjecture"]]
+IMP = args.what[0] == "improved"
+CF = os.path.join(PP, "closed_forms_improved" if IMP else "closed_forms")
+files = {}
+if IMP:
+    for r in csv.DictReader(open(os.path.join(PP, "improved", "index.tsv"), encoding="utf-8"), delimiter="	"):
+        files[r["record_id"]] = os.path.join(PP, "improved", r["file"].replace("improved/", "", 1)); rows.setdefault(r["record_id"], {"n": r["origin_n"] or r["record_id"].rsplit("_n", 1)[-1]})
+    ids = list(files) if len(args.what) == 1 else [k for k in args.what[1:] if k in files]    # improved ID ... で絞れる
+elif args.what == ["known"]: ids = [k for k, r in rows.items() if r["closed_form_conjecture"]]
 elif args.what == ["unknown"]: ids = [k for k, r in rows.items() if not r["closed_form_conjecture"]]
 elif args.what == ["confirm"]:
     ids = []
     for k in rows:
-        f = os.path.join(PP, "closed_forms", k + ".json")
+        f = os.path.join(CF, k + ".json")
         if os.path.exists(f):
             o = json.load(open(f, encoding="utf-8"))
             if o.get("quick") and o.get("poly"): ids.append(k)
     args.redo = True
 else: ids = args.what
 ids.sort(key=lambda k: int(rows[k]["n"]) if k in rows else 0)       # 小さい n から（速い）
-name = args.name or (args.what[0] if len(args.what) == 1 else "ids")
+name = args.name or (args.what[0] if len(args.what) == 1 or IMP else "ids")
 os.makedirs(os.path.join(PP, "logs", "runs"), exist_ok=True)
 
 mp.mp.dps = 130
@@ -40,11 +48,11 @@ def their_value(cf):
     return mp.mpf(eval(s, {"sqrt": mp.sqrt, "M": mp.mpf}))
 
 def run(rid):
-    out = os.path.join(PP, "closed_forms", rid + ".json")
+    out = os.path.join(CF, rid + ".json")
     if os.path.exists(out) and not args.redo: return rid, "skip"
     t = time.time(); log = open(os.path.join(PP, "logs", "runs", rid + ".log"), "w", encoding="utf-8")
     try:
-        subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "algebraic3d.py"), rid] + (["--quick"] if args.quick else []), stdout=log, stderr=subprocess.STDOUT,
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "algebraic3d.py"), files.get(rid, rid)] + (["--rid", rid, "--outdir", CF] if IMP else [])+ [] + (["--quick"] if args.quick else []), stdout=log, stderr=subprocess.STDOUT,
                        timeout=args.timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         st = "ok"
     except subprocess.TimeoutExpired: st = "timeout"
@@ -53,7 +61,7 @@ def run(rid):
 def summary():
     lines = ["record_id\tstatus\tdigits\tclosed_form\tpoly\ttheirs\tagree_digits\ttol\tkernel\tkernel_S\tfamily"]
     for rid in ids:
-        f = os.path.join(PP, "closed_forms", rid + ".json"); theirs = rows.get(rid, {}).get("closed_form_conjecture", "")
+        f = os.path.join(CF, rid + ".json"); theirs = rows.get(rid, {}).get("closed_form_conjecture", "") if not IMP else ""
         if not os.path.exists(f):
             lines.append(f"{rid}\t{status.get(rid, 'pending')}"); continue
         o = json.load(open(f, encoding="utf-8"))

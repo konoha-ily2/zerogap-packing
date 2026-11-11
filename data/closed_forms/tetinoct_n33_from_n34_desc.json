@@ -4,7 +4,7 @@
  "container": "octahedron",
  "n": 33,
  "s0": 2.6548413911482776,
- "tol": 3.864930495121532e-06,
+ "tol": 3.8649304951192404e-06,
  "contacts": {
   "w": 83,
   "vf": 87,
@@ -16,7 +16,7 @@
  "kernel": 1,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "2.2e-73",
+ "residual": "7.49e-74",
  "determined": true,
  "minimize": "なし",
  "quick": true,

@@ -29,6 +29,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("--dps", type=int, default=120)
 ap.add_argument("--tol", type=float, default=0.0); ap.add_argument("--maxdeg", type=int, default=24)
 ap.add_argument("--quick", action="store_true")
+ap.add_argument("--rid", default=None); ap.add_argument("--outdir", default=None)   # 結果の名前と置き場所（一括解析の improved 用）
 args = ap.parse_args(); DPS = 60 if args.quick else args.dps
 mp.mp.dps = DPS + 20
 
@@ -67,12 +68,13 @@ SOL = json.load(open(fetch("src/solids_exact.json"), encoding="utf-8"))
 def fr(s): f = Fraction(s); return mp.mpf(f.numerator)/f.denominator
 def solid(name):
     e = SOL[name]
-    if e.get("D") is not None: sys.exit(f"{name} は 2 段の拡大体（D あり）で、まだ扱えない")
     co = [fr(c) for c in e["minpoly"]]; lo, hi = (fr(t) for t in e["interval"])
     f = lambda t: sum(c*t**k for k, c in enumerate(co))
     th = -co[0]/co[1] if len(co) == 2 else mp.findroot(f, (lo+hi)/2)
     assert lo - mp.mpf(10)**-25 <= th <= hi + mp.mpf(10)**-25
     V = [[sum(fr(c)*th**k for k, c in enumerate(comp)) for comp in v] for v in e["V"]]
+    if e.get("D") is not None:   # スナブ立方体・スナブ十二面体とその双対：頂点に共通の倍率 λ = 1/√D(θ) を掛ける（向こうの certify_general.py と同じ）
+        lam = 1/mp.sqrt(sum(fr(c)*th**k for k, c in enumerate(e["D"]))); V = [[t*lam for t in v] for v in V]
     F, Nn, H = e["faces"], [], []
     for f_ in F:
         a, b, c = (V[j] for j in f_[:3])
@@ -161,6 +163,7 @@ else:   # 1e-4 より下で、隣どうしの比がいちばん大きい切れ�
     print(f"接触の幅 {TOL:.1e}（接触の最大の隙間 {lo:.1e}、接触でない最小の隙間 {hi:.1e}、比 {best[0]:.1e}）")
 eqs = [("q", i) for i in range(n)] + list(dict.fromkeys(e for g, e in cand if abs(g) < TOL))
 kinds = {k: sum(1 for e in eqs if e[0] == k) for k in ("w", "vf", "ee")}
+if args.rid: rid = args.rid
 print(f"{rid}：{PIECE} {n} 個 in {CONT}、S0 = {S0}。接触：容器の面 {kinds['w']}、頂点と面 {kinds['vf']}、辺と辺 {kinds['ee']}")
 of = [[] for _ in range(n)]                            # 立体ごとに、それを含む式
 for k, e in enumerate(eqs):
@@ -224,8 +227,9 @@ def solve(xs, label, quiet=False, P0=None):
                 print(f"  {label}：残差が {mp.nstr(res, 3)} で止まった。残差の大きい式：" + "、".join(f"{eqs[k]} {mp.nstr(F[k], 2)}" for k in bad))
             return x, res
         if P is None or (not fixed and (res > 1e-12 or it < 4)): P, *_ = pinv_info(jac(x), 1e-12)
-        dx = P @ np.array([float(t) for t in F])
-        x = [xi - mp.mpf(float(d)) for xi, d in zip(x, dx)]
+        sc = res if res > 0 else mp.mpf(1)              # 残差で割ってから倍精度に（そのままだと 1e-308 を下回って残差が 5e-323 で止まり、320 桁より上に行けなかった）
+        dx = P @ np.array([float(t/sc) for t in F])
+        x = [xi - sc*mp.mpf(float(d)) for xi, d in zip(x, dx)]
     return x, res
 
 # 接触を保つ動きの族があると、厳密に収束した解でも族の最小点とは限らない（立方体 n = 9 は最小点から t ≈ 1e-15 ずれた点に収束し、
@@ -234,7 +238,7 @@ def solve(xs, label, quiet=False, P0=None):
 # 完全なヘッセ行列は、核の基底で遊んでいる立体の向きと族の向きが混ざって 25 本 × 25 本になり、n = 9 で 5 分かかったのでやめた。
 # 射影が残差の下限で止まる特異点（n = 29）では使えないので、そのときは止まった残差から桁数を決める
 def minimize(x, label):
-    exact = mp.mpf(10)**(-DPS); h = mp.mpf("1e-30")
+    exact = mp.mpf(10)**(-DPS); h = mp.mpf(10)**(-(DPS//3))   # 差分の幅：切り捨て h² と雑音 ε/h がそろう ε^(1/3)（1e-30 固定だと勾配が 1e-61 で止まり、桁を上げても S は 122 桁どまりだった）
     def proj(y):
         z, r = solve(y, "", quiet=True, P0=Pb)
         if r > exact: raise ArithmeticError
@@ -346,5 +350,6 @@ if determined:
     else:
         print(f"次数 {tried} までの多項式は見つからなかった（{DIG} 桁で探せる範囲。係数の上限は次数とともに下がる）")
         out["poly_searched_degree"] = tried
-os.makedirs(os.path.join(PP, "closed_forms"), exist_ok=True)
-json.dump(out, open(os.path.join(PP, "closed_forms", rid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+OUTDIR = args.outdir or os.path.join(PP, "closed_forms")
+os.makedirs(OUTDIR, exist_ok=True)
+json.dump(out, open(os.path.join(OUTDIR, rid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

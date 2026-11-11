@@ -4,7 +4,7 @@
  "container": "icosahedron",
  "n": 11,
  "s0": 1.0552888232564226,
- "tol": 4.840213657817078e-06,
+ "tol": 4.840213657815887e-06,
  "contacts": {
   "w": 52,
   "vf": 7,
@@ -16,7 +16,7 @@
  "kernel": 0,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "1.07e-72",
+ "residual": "4.33e-73",
  "determined": true,
  "minimize": "なし",
  "quick": true,

@@ -26,11 +26,15 @@ Code comments are in Japanese.
 ## Results (snapshot)
 
 - `data/closed_forms/` — one JSON per record: contact counts, equation rank, kernel dimension, *S* to ~117 digits, minimal polynomial and closed form when found.
-  Only records whose scale is fixed by their contacts are included (1,068 records in 25 piece/container pairs, as of v1.3.0; this now includes improved configurations that the catalogue has accepted).
+  Only records whose scale is fixed by their contacts are included (1,068 records in 25 piece/container pairs, as of v1.4.0; this now includes improved configurations that the catalogue has accepted).
 - `RESULTS.tsv` — summary table of the above.
-  - **654 closed forms**, of which **345 are not in the catalogue's `closed_form_conjecture` column** and 305 agree with it (3 more were not compared automatically, 1 differs because the catalogue's conjecture belongs to an earlier configuration). 636 are solved to 116–117 digits or more; 13 give 17–28 digits (configurations at a singular minimum of a contact-preserving family) and 5 fewer than 17. Counts recomputed for v1.2.0 on 2026-10-29 (not yet redone for v1.3.0).
+  - **678 closed forms** in v1.4.0. The breakdown below is for the 654 of v1.2.0: of these, **345 are not in the catalogue's `closed_form_conjecture` column** and 305 agree with it (3 more were not compared automatically, 1 differs because the catalogue's conjecture belongs to an earlier configuration). 636 are solved to 116–117 digits or more; 13 give 17–28 digits (configurations at a singular minimum of a contact-preserving family) and 5 fewer than 17. Counts recomputed for v1.2.0 on 2026-10-29 (not yet redone for v1.4.0).
 - `data/exact_touch/` — exact touching configurations and their checks (266 records EXACT-VALID at the exact closed-form scale; `summary.tsv` in Q(√2), `summary_k.tsv` in multi-quadratic fields).
 - `data/exact_touch/force_summary.tsv` — force certificates: 44 strict local minima, 18 local minima up to sliding pieces, 132 first-order certificates where the second-order test is inconclusive.
+
+## Changes
+
+- **v1.4.0** (2026-11-11) — `algebraic3d.py` handles the snub cube, the snub dodecahedron and their duals: their vertices lie in a two-step field and are scaled by λ = 1/√D(θ), as in the catalogue's `certify_general.py`. Newton steps are rescaled by the residual before they are converted to double precision, and the finite-difference step is ε^(1/3); together these remove a ceiling of about 122 digits on *S*. `closed_batch.py improved` runs over your own configurations listed in `data/improved/index.tsv`. 22 existing results were recomputed at the higher precision (only `residual`, `recheck_diff` and `tol` changed). This release also contains the 24 closed forms that the v1.3.0 tag missed: the tag was placed one commit before them.
 
 ## Usage
 
