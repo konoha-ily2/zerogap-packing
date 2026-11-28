@@ -1,0 +1,29 @@
+{
+ "record": "octindod_n08",
+ "piece": "octahedron",
+ "container": "dodecahedron",
+ "n": 8,
+ "s0": 1.0385936405815,
+ "tol": 9.193775481716151e-06,
+ "contacts": {
+  "w": 25,
+  "vf": 5,
+  "ee": 18
+ },
+ "equations": 56,
+ "variables": 57,
+ "rank": 56,
+ "kernel": 1,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "6.06e-130",
+ "determined": true,
+ "minimize": "済",
+ "quick": false,
+ "recheck_diff": "8.3e-123",
+ "family": false,
+ "digits": 117,
+ "s": "1.03859335623311824659202141693491736529263538128583183598512543298783504213364035115147241715504142224929475001981507",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

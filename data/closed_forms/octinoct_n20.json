@@ -1,0 +1,29 @@
+{
+ "record": "octinoct_n20",
+ "piece": "octahedron",
+ "container": "octahedron",
+ "n": 20,
+ "s0": 3.1665370473529,
+ "tol": 4.318837643094586e-06,
+ "contacts": {
+  "w": 43,
+  "vf": 2,
+  "ee": 62
+ },
+ "equations": 127,
+ "variables": 141,
+ "rank": 86,
+ "kernel": 55,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "2.96e-128",
+ "determined": true,
+ "minimize": "済",
+ "quick": false,
+ "recheck_diff": "-4.22e-118",
+ "family": false,
+ "digits": 114,
+ "s": "3.1665365355198269481252152279945644864171765404922699505216533757380268048718019237393270369828365542353090978977",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

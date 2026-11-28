@@ -31,5 +31,7 @@
   7968,
   -24863
  ],
- "closed_form": "4 + √(756*√2 + 1074)/6"
+ "closed_form": "3*√6/2 + 4 + 7*√3/3",
+ "closed_form_orig": "4 + √(756*√2 + 1074)/6",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

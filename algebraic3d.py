@@ -232,37 +232,137 @@ def solve(xs, label, quiet=False, P0=None):
         x = [xi - sc*mp.mpf(float(d)) for xi, d in zip(x, dx)]
     return x, res
 
-# 接触を保つ動きの族があると、厳密に収束した解でも族の最小点とは限らない（立方体 n = 9 は最小点から t ≈ 1e-15 ずれた点に収束し、
-# S が 2e-30 大きかった）。核の各向きに ±h 動かして接触の式に戻し（射影）、S の差分から高精度の勾配を出し、
-# 勾配の向きに 1 次元のニュートン法で動かす（厳密な直線探索つきの最急降下。n = 9 で勾配 1.6e-15 → 2e-32 → 4e-62）。
-# 完全なヘッセ行列は、核の基底で遊んでいる立体の向きと族の向きが混ざって 25 本 × 25 本になり、n = 9 で 5 分かかったのでやめた。
+# 接触を保ったまま連続に動く族があると、残差 10^-DPS まで収束した解でも族の上の最小点とは限らない（立方体 n = 9 は最小点から
+# t ≈ 1e-15 ずれた点に収束し、S が 2e-30 大きかった）。核の基底 V（倍精度、k 本）を固定し、S(c) = proj(x + Σ c_j v_j) の S 成分の
+# 最小点を、核の向きのニュートン法で求める。
+# CF26（2026-11-22）：以前は勾配の向きの最急降下（1 次元のニュートン法の直線探索つき）を 12 回で打ち切っても「済」を返し、
+# 核が 2〜25 本で曲率がそろっていない件で勾配が 1e-12 ほど残って s が 15〜26 桁で止まっていた（区分 C の 14 件、CF20）。今のやり方は
+#   (1) ヘッセ行列 H を低い桁（DPS 45、h = 1e-11）の差分で作る（2k² 回の射影。ずらした解き直しでは V・H を使い回す）
+#   (2) H の負の固有値は、その固有ベクトルの向きに高い桁（h = 10^-(DPS/4)）で曲率を測り直す。低い桁の H には −1e-11〜−4e-9 ほどの
+#       見かけの負の固有値が出る（CF20）。測り直して −1e-25 を下回るものだけを鞍点とし、ほかは測り直した値に置き換える
+#   (3) 高い桁で勾配を中心差分（h = 10^-(DPS/3)）で求め、c = −H⁺ g。H⁺ で消える向き（S が平らな向き）の勾配が残れば、その向きに
+#       1 次元の直線探索も足す（data/closed_forms_galois/cf20_resolve.py と同じ）
+#   (4) 出発点で作った H は最小点までの移動の分だけずれていて、勾配が 1 回で 1e-6 倍ずつしか下がらない（正八面体 n = 2：移動 5e-7）。
+#       1 回で 1e-4 倍（核 6 本以下は 1e-8 倍）より下がらなければ、その点で H を 1 回だけ作り直す（n = 2 は 9 回 → 5 回、作り直した後は 1 回で 1e-12 倍）
+#   (5) 勾配が 10^-(DPS/2 - 5) を下回れば「済」、下がらなくなったか 15 回で下回らなければ「打ち切り」。どちらも 勾配² / 最小の正の曲率 を
+#       S の誤差の見積もりとして MINFO に残し、桁数の見積もりに入れる
 # 射影が残差の下限で止まる特異点（n = 29）では使えないので、そのときは止まった残差から桁数を決める
-def minimize(x, label):
-    exact = mp.mpf(10)**(-DPS); h = mp.mpf(10)**(-(DPS//3))   # 差分の幅：切り捨て h² と雑音 ε/h がそろう ε^(1/3)（1e-30 固定だと勾配が 1e-61 で止まり、桁を上げても S は 122 桁どまりだった）
+MINFO = {}; MINC = {}; MIN_ITERS = 15; MAXK_NEWTON = 30
+class Saddle(Exception): pass
+def minimize_sd(x, label, Pb, V):
+    """核が MAXK_NEWTON 本より多いとき（H に 2k² 回の射影が要って重い：立方体 n = 34 は 180 本）は以前の最急降下。
+    勾配の向きに 1 次元のニュートン法で動かす（正確な直線探索つき）。12 回で下回らなければ「打ち切り」"""
+    hh = mp.mpf(10)**(-(DPS//3)); thr = mp.mpf(10)**(-(DPS//2-5))
     def proj(y):
         z, r = solve(y, "", quiet=True, P0=Pb)
-        if r > exact: raise ArithmeticError
+        if r > mp.mpf(10)**(-DPS): raise ArithmeticError
         return z
     def along(x, d, t): return proj([xi + t*di for xi, di in zip(x, d)])
+    for rnd in range(13):
+        if rnd: Pb, _, _, V = pinv_info(jac(x), 1e-12, 1e-11)
+        Vm = [[mp.mpf(float(t)) for t in v] for v in V]
+        g = [(along(x, v, hh)[0] - along(x, v, -hh)[0])/(2*hh) for v in Vm]; gn = max(abs(t) for t in g)
+        if gn < thr: mn = "済" if rnd else "なし"; break
+        if rnd == 12: mn = "打ち切り"; break
+        d = [sum(g[j]*Vm[j][i] for j in range(len(Vm)))/gn for i in range(NV)]
+        Sp, Sm = along(x, d, hh)[0], along(x, d, -hh)[0]
+        sl, cv = (Sp - Sm)/(2*hh), (Sp + Sm - 2*x[0])/hh**2
+        if cv <= 0:
+            print(f"  {label}：族の上で S の曲率が正でない（{mp.nstr(cv, 3)}）→ 等式の上の鞍点（力のかからない接触の錐は見ていない、CF31）"); MINFO[label] = dict(kernel=len(V), status="鞍点"); raise Saddle
+        t = -sl/cv; x = along(x, d, t)
+        print(f"  {label}：族の上で最小化 {rnd+1}（勾配 {mp.nstr(gn, 2)}、曲率 {mp.nstr(cv, 3)}、動かした量 {mp.nstr(abs(t), 2)}）S = {mp.nstr(x[0], 40)}", flush=True)
+    if mn == "なし": return x, mn
+    gerr = gn**2/abs(cv) if rnd else mp.mpf(0)
+    if mn == "打ち切り": print(f"  {label}：族の上の最小化を打ち切った（12 回、勾配 {mp.nstr(gn, 3)}、S の誤差の見積もり {mp.nstr(gerr, 3)}）")
+    MINFO[label] = dict(kernel=len(V), method="最急降下", iters=rnd, grad=mp.nstr(gn, 3), grad_err=mp.nstr(gerr, 3), status=mn)
+    return x, mn
+def minimize(x, label):
+    global DPS
+    D0 = DPS; hg = mp.mpf(10)**(-(D0//3)); hc = mp.mpf(10)**(-(D0//4)); thr = mp.mpf(10)**(-(D0//2-5))
+    Pb, _, _, V = pinv_info(jac(x), 1e-12, 1e-11)
+    if not len(V): return x, "なし"
+    if len(V) > MAXK_NEWTON:
+        try: return minimize_sd(x, label, Pb, V)
+        except Saddle: return x, "鞍" + "点"
+        except ArithmeticError: print(f"  {label}：射影が収束しない（特異点）→ 族の上の最小化はしない"); return x, "特異点"
+    if MINC.get("k") != len(V): MINC.clear(); MINC.update(k=len(V), Vm=[[mp.mpf(float(t)) for t in v] for v in V])
+    k = MINC["k"]; Vm = MINC["Vm"]
+    def proj(base, coef, P):
+        y = list(base)
+        for j, cj in coef:
+            if cj: y = [yi + cj*vi for yi, vi in zip(y, Vm[j])]
+        z, r = solve(y, "", quiet=True, P0=P)
+        if r > mp.mpf(10)**(-DPS): raise ArithmeticError
+        return z
+    def grad(x, P): return [(proj(x, [(j, hg)], P)[0] - proj(x, [(j, -hg)], P)[0])/(2*hg) for j in range(k)]
+    def along(x, d, t, P): return proj(x, [(j, t*mp.mpf(float(d[j]))) for j in range(k)], P)
+    def hess(x, P):
+        global DPS
+        DPS = 45; mp.mp.dps = 65; h = mp.mpf("1e-11")
+        try:
+            S0 = proj(x, [], P)[0]; Sp = [proj(x, [(j, h)], P)[0] for j in range(k)]; Sm = [proj(x, [(j, -h)], P)[0] for j in range(k)]
+            Hm = np.zeros((k, k))
+            for j in range(k):
+                Hm[j, j] = float((Sp[j] + Sm[j] - 2*S0)/h**2)
+                for l in range(j+1, k):
+                    Hm[j, l] = Hm[l, j] = float((proj(x, [(j, h), (l, h)], P)[0] - proj(x, [(j, h), (l, -h)], P)[0]
+                                                - proj(x, [(j, -h), (l, h)], P)[0] + proj(x, [(j, -h), (l, -h)], P)[0])/(4*h*h))
+        finally: DPS = D0; mp.mp.dps = D0 + 20
+        ev, U = np.linalg.eigh(Hm); scale = max(1.0, float(np.abs(ev).max())); negs = []
+        for i in range(k):
+            if ev[i] >= -1e-14*scale: continue
+            Spl, Smi = along(x, U[:, i], hc, P)[0], along(x, U[:, i], -hc, P)[0]
+            cv = (Spl + Smi - 2*proj(x, [], P)[0])/hc**2
+            negs.append((float(ev[i]), float(cv)))
+            if cv < -1e-9*scale: MINC.setdefault("negdirs", []).append(U[:, i].copy())   # 最後の点で測り直す向き
+            Hm = Hm + (max(float(cv), 0.0) - ev[i])*np.outer(U[:, i], U[:, i])          # 負は平らな向きとして扱う
+        if negs: print(f"  {label}：ヘッセ行列の負の固有値 {len(negs)} 個を高い桁で測り直した（"
+                       + "、".join(f"{a:.1e}→{b:.1e}" for a, b in negs) + "）。大きさの 1e-9 倍より負のものは最小化の後の点で測り直す")
+        ev = np.linalg.eigvalsh(Hm); pos = ev[ev > 1e-9*scale]
+        MINC.update(scale=scale, H=Hm, Hp=np.linalg.pinv(Hm, rcond=1e-9), cmin=float(pos.min()) if len(pos) else 1.0, ev=ev,
+                    negs=MINC.get("negs", []) + negs, nhess=MINC.get("nhess", 0) + 1)
+        print(f"  {label}：核 {k} 本、ヘッセ行列の固有値 {np.array2string(np.sort(ev), precision=2, max_line_width=300)}", flush=True)
     try:
-        for rnd in range(12):
-            Pb, _, _, V = pinv_info(jac(x), 1e-12, 1e-11)
-            if not len(V): return x, "なし"
-            Vm = [[mp.mpf(float(t)) for t in v] for v in V]
-            g = [(along(x, v, h)[0] - along(x, v, -h)[0])/(2*h) for v in Vm]
-            gn_ = max(abs(t) for t in g)
-            # S の誤差は 勾配² / 曲率 程度。勾配は差分の雑音で 1e-62 ほどで止まる（h = 1e-30）ので、10^-(桁数/2 - 5) で打ち切る
-            if gn_ < mp.mpf(10)**(-(DPS//2-5)): return x, "済" if rnd else "なし"
-            d = [sum(g[j]*Vm[j][i] for j in range(len(Vm)))/gn_ for i in range(NV)]   # 勾配の向き（高精度）
-            Sp, Sm, S0_ = along(x, d, h)[0], along(x, d, -h)[0], x[0]
-            sl, cv = (Sp - Sm)/(2*h), (Sp + Sm - 2*S0_)/h**2
-            if cv <= 0:
-                print(f"  {label}：族の上で S の曲率が正でない（{mp.nstr(cv, 3)}）→ 鞍点"); return x, "鞍点"
-            t = -sl/cv; x = along(x, d, t)
-            print(f"  {label}：族の上で最小化 {rnd+1}（勾配 {mp.nstr(gn_, 2)}、曲率 {mp.nstr(cv, 3)}、動かした量 {mp.nstr(abs(t), 2)}）S = {mp.nstr(x[0], 40)}", flush=True)
+        P = Pb; g = grad(x, P); gn = max(abs(t) for t in g)
+        if gn < thr: return x, "なし"
+        if "H" not in MINC: hess(x, P)
+        hist = []; fresh = False; thr2 = mp.mpf(10)**(-(2*D0//3-5))   # 下がる限り 10^-(2DPS/3 - 5) まで続ける（1e-55 で止めると 勾配² / 曲率 で桁が 1〜12 減った）
+        for it in range(MIN_ITERS + 1):
+            if it:
+                g = grad(x, P); gn = max(abs(t) for t in g)
+                if not fresh and gn > hist[-1]*mp.mpf("1e-8" if k <= 6 else "1e-4") and gn >= thr:   # (4) H を今の点で作り直す（核が小さいと H が安いので早めに）
+                    fresh = True; P = pinv_info(jac(x), 1e-12)[0]; hess(x, P); g = grad(x, P); gn = max(abs(t) for t in g)
+            hist.append(gn)
+            if gn < thr2: break
+            if it == MIN_ITERS or (len(hist) > 3 and hist[-1] > hist[-3]*mp.mpf("0.1")): break
+            Hm, Hp = MINC["H"], MINC["Hp"]
+            gf = np.array([float(t/gn) for t in g]); c = -(Hp @ gf)
+            x = proj(x, [(j, gn*mp.mpf(float(c[j]))) for j in range(k)], P)
+            rest = gf - Hm @ (Hp @ gf)                   # H⁺ で消える向きの勾配
+            if np.linalg.norm(rest) > 1e-6*np.linalg.norm(gf):
+                d = rest/np.linalg.norm(rest)
+                Spl, Smi = along(x, d, hg, P)[0], along(x, d, -hg, P)[0]
+                sl, cv = (Spl - Smi)/(2*hg), (Spl + Smi - 2*x[0])/hg**2
+                if cv > 0: x = along(x, d, -sl/cv, P)
+            print(f"  {label}：族の上で最小化 {it+1}（勾配 {mp.nstr(gn, 2)}）S = {mp.nstr(x[0], 40)}", flush=True)
+        mn = "済" if gn < thr else "打ち切り"
+        negchk = []
+        for u in MINC.get("negdirs", []):                # 勾配が 0 になった点で、負の曲率が出た向きを測り直す（最小点から外れた点では平らな向きの曲率が負に出る）
+            cv = (along(x, u, hc, P)[0] + along(x, u, -hc, P)[0] - 2*proj(x, [], P)[0])/hc**2
+            ok_ = cv >= -1e-9*MINC["scale"]
+            print(f"  {label}：最小化の後の点で負の曲率の向きを測り直して {mp.nstr(cv, 3)} → {'見かけ' if ok_ else '等式の上の鞍点（力のかからない接触の錐は見ていない、CF31）'}")
+            negchk.append(mp.nstr(cv, 3))
+            if not ok_: MINFO[label] = dict(kernel=k, hess_neg=MINC["negs"], status="鞍点", curv_after=mp.nstr(cv, 3)); raise Saddle
+        cmin = MINC["cmin"]; gerr = gn**2/mp.mpf(cmin)
+        if mn == "打ち切り": print(f"  {label}：族の上の最小化を打ち切った（{len(hist)-1} 回、勾配 {mp.nstr(gn, 3)}、S の誤差の見積もり {mp.nstr(gerr, 3)}）")
+        else: print(f"  {label}：族の上の最小化 済（{len(hist)-1} 回、勾配 {mp.nstr(gn, 3)}）", flush=True)
+        MINFO[label] = dict(kernel=k, hess_eig_min=float(MINC["ev"].min()), hess_pos_min=cmin, hess_neg=MINC["negs"], hess_builds=MINC["nhess"],
+                            iters=len(hist)-1, grad=mp.nstr(gn, 3), grad_err=mp.nstr(gerr, 3), status=mn, neg_after=negchk)
+        return x, mn
+    except Saddle: return x, "鞍点"
     except ArithmeticError:
-        print(f"  {label}：射影が収束しない（特異点）→ 族の上の最小化はしない"); return x, "特異点"
-    return x, "済"
+        DPS = D0; mp.mp.dps = D0 + 20
+        print(f"  {label}：射影が収束しない（特異点）→ 族の上の最小化はしない"); MINFO[label] = dict(kernel=k, status="特異点"); return x, "特異点"
 
 J0 = jac(x0); _, rank, sv, ker = pinv_info(J0)
 sdep = float(np.abs(ker[:, 0]).max()) if len(ker) else 0.0
@@ -274,6 +374,32 @@ ALL = list(eqs); ROWS = list(range(len(ALL))); EXACT = mp.mpf(10)**(-DPS)
 
 def full_resid(x):
     use_rows(range(len(ALL))); r = max(abs(t) for t in resid(x)); use_rows(ROWS); return r
+# CF22（2026-11-22）：全部の式で解いて残差が 1e-18 と 10^-DPS の間で止まったら、解いた点のヤコビ行列で独立な式 R を選んで解き直す。
+# 解いた点で階数が下がる配置（立方体 n = 69 は出発点の近くで 470、解いた点で 461）では、倍精度の擬似逆行列がその向きを扱えず
+# 残差が 1e-27 で止まり、s が 16 桁どまりだった（CF21）。R は解いた点で行が独立なので、R だけの反復改良は 10^-DPS まで下がる。
+# 受け入れるのは、R で解いた点と、出発点を 1e-9 ずらして R で解いた点の S が 10^-(DPS-10) で一致し（S が R の解の集合の上で一定。
+# 全部の式の解はその集合に入るので、S は同じ）、R に入れなかった式の残差が元の残差の 1000 倍を超えないときだけ。
+# 族の上の S の最小点が特異点の配置（n = 29）では、R の解の集合の上で S が変わるのでずらした差が大きく、受け入れずに元のやり方へ戻る
+RROWS = None                                           # 最初の解で受け入れた R（ずらした解き直しでも同じ R を使う。ずらした点で選び直すと、
+def resolve_indep(x, res, label):                      #   残差 1e-20 で止まった点の 466 本になり、収束しなかった：立方体 n = 69）
+    global RROWS
+    rows = RROWS or indep_rows(jac(x))
+    if len(rows) == len(ALL): return x, res, None
+    use_rows(rows)
+    x1, r1 = solve(x, "", quiet=True)
+    rg = random.Random(2)
+    x2, r2 = solve([t + mp.mpf(rg.gauss(0, 1e-9)) for t in x], "", quiet=True)
+    use_rows(range(len(ALL))); rest = max(abs(t) for t in resid(x1))
+    d = abs(x2[0] - x1[0])
+    ok = r1 <= EXACT and r2 <= EXACT and d <= EXACT*mp.mpf(10)**10 and rest <= 1000*res
+    print(f"  {label}：残差 {mp.nstr(res, 3)} で止まった → 解いた点で独立な式 {len(rows)} 本（全 {len(ALL)} 本）で解き直す："
+          f"残差 {mp.nstr(r1, 3)}、ずらした差 {mp.nstr(d, 3)}（残差 {mp.nstr(r2, 3)}）、入れなかった式の残差 {mp.nstr(rest, 3)}"
+          f" → {'受け入れる' if ok else '受け入れない（元の解のまま）'}", flush=True)
+    info = dict(rows=len(rows), resid_rows=mp.nstr(r1, 3), shift_diff=mp.nstr(d, 3), resid_rest=mp.nstr(rest, 3),
+                resid_before=mp.nstr(res, 3), accepted=bool(ok))
+    if ok and RROWS is None: RROWS = rows
+    return (x1, r1, info) if ok else (x, res, info)
+INDEP = {}
 def main_pass(xs, label):
     """全部の式で解く → 核と S 成分 → 族の上で最小化。(x, 残差, 最小化, S 成分, 階数, 核の次元)
     最小化（射影の繰り返しで時間の大半を使う）だけは、解いた点のヤコビ行列で選んだ独立な式で行い、最後に全部の式で確かめる。
@@ -281,11 +407,16 @@ def main_pass(xs, label):
     global ROWS
     ROWS = list(range(len(ALL))); use_rows(ROWS)
     x, res = solve(xs, label); mn = "なし"; sdep = 1.0; rank1 = nker = None
+    viaR = False
+    if EXACT < res < mp.mpf("1e-18"):
+        x, res, info = resolve_indep(x, res, label)
+        if info: INDEP[label] = info; viaR = info["accepted"]
     if res < mp.mpf("1e-18"):
         J1 = jac(x); _, rank1, sv1, ker1 = pinv_info(J1, 1e-11); nker = len(ker1)
         sdep = float(np.abs(ker1[:, 0]).max()) if nker else 0.0
         print(f"{label}：解いた点で階数 {rank1}、核の次元 {nker}（特異値 {sv1[rank1-1]:.1e} 以下を 0 とみなす）、核の S 成分の最大 {sdep:.1e}")
-        if sdep < 1e-6 and nker and res <= EXACT:
+        if viaR: sdep = 0.0; print(f"  {label}：S は独立な式の解の集合の上で一定なので、族の上の最小化はしない（S 成分は 0 とみなす）")
+        elif sdep < 1e-6 and nker and res <= EXACT:
             rows = indep_rows(J1)
             if len(rows) < 0.8*len(ALL):
                 ROWS = rows; use_rows(ROWS); print(f"  {label}：族の上の最小化は独立な式 {len(ROWS)} 本（全 {len(ALL)} 本）で")
@@ -296,7 +427,7 @@ def main_pass(xs, label):
                     print(f"  {label}：落とした式の残差 {mp.nstr(rf, 3)} → 最小化を全部の式でやり直す")
                     ROWS = list(range(len(ALL))); use_rows(ROWS); y, mn = minimize(x, label)
             x = y
-            if mn == "済": sdep = 0.0                 # 最小化した後は勾配が 0（最小化の前の値で判定して、正四面体 n = 6 を「決まらない」としていた）
+            if mn in ("済", "打ち切り"): sdep = 0.0   # 最小化した後は勾配が 0（最小化の前の値で判定して、正四面体 n = 6 を「決まらない」としていた）。打ち切りは残った勾配を桁数に入れる
     ROWS = list(range(len(ALL))); use_rows(ROWS)
     return x, res, mn, sdep, rank1, nker, True
 x, res, mn, sdep, rank1, nker, _ = main_pass(x0, "解く")
@@ -304,6 +435,8 @@ ok = res < mp.mpf("1e-18")                            # これより大きく止
 if ok: out.update(rank=rank1, kernel=nker, kernel_s_component=sdep)
 determined = ok and sdep < 1e-8 and mn != "鞍点"
 out.update(converged=bool(ok), residual=mp.nstr(res, 3), determined=determined, minimize=mn, quick=args.quick)
+if MINFO: out.update(minimize_info=MINFO)           # CF26：族の上の最小化（ニュートン法）の様子
+if INDEP: out.update(indep_resolve=INDEP)            # CF22：独立な式での解き直し（受け入れたときは residual が R の残差）
 if ok and not determined:
     print("→ S は拾った接触だけでは決まらない（接触を保ったまま S を変えられる）")
 DIG = 0
@@ -324,19 +457,43 @@ elif determined:
         fam = mn == "特異点" or (res > EXACT and res2 < mp.mpf("1e-18") and diff > 10*max(floor, res2))
         if fam: print("→ 族の最小点が特異点：止まった残差から桁数を決める")
         err = floor if fam else max(floor, res2, abs(diff))
+        gerr = max([mp.mpf(v["grad_err"]) for v in MINFO.values() if "grad_err" in v] or [0])   # CF26：族の上の最小化で残った勾配から
+        if not fam and gerr > err: err = gerr; print(f"→ 族の上の最小化で残った勾配から S の誤差 {mp.nstr(gerr, 3)}")
         DIG = int(-mp.log10(err)) - 3; determined = DIG >= 15
         out.update(recheck_diff=mp.nstr(diff, 3), family=bool(fam), digits=DIG, s=mp.nstr(x[0], DIG))
         print(f"S の信頼できる桁数 {DIG}：S = {mp.nstr(x[0], min(DIG, 60))}" + ("…" if DIG > 60 else ""))
     out.update(determined=determined)
 
 # ---------- 5. 多項式と閉じた式 ----------
+# 受け入れの検査（CF18・CF19、2026-11-21。data/newsolids/tools/algebraic3d_ns.py の 5 節と同じ）：findpoly は許容誤差の内で関係を返すので、
+# s が 15〜26 桁の件で係数 1 桁の偽の多項式（9〜20 次）を返していた（区分 C の 16 件。data/closed_forms_galois/README.md の CF11・CF18）。
+# 受け入れるのは、多項式の根が S と DIG−2 桁以上一致し、かつ偶然の一致の目安 log10 E = (d+1)·log10(2H+1) − 一致桁 < −10 のときだけ
+def poly_accept(p, Sfull, dig):
+    d = len(p) - 1; Hh = max(abs(int(c)) for c in p)
+    with mp.workdps(dig + 30):
+        s0 = mp.mpf(Sfull); r = s0
+        for _ in range(60):                            # S から始めたニュートン法で最も近い根へ（S が根に近いことは findpoly が保証）
+            dp = mp.polyval([c*(d-i) for i, c in enumerate(p[:-1])], r)
+            if dp == 0: break
+            st = mp.polyval(p, r) / dp; r -= st
+            if abs(st) < mp.mpf(10)**(-dig-20) * abs(s0): break
+        err = abs(r - s0) / abs(s0)
+        agree = dig if err == 0 else min(dig, int(-mp.log10(err)))
+    log10E = (d+1)*math.log10(2*Hh+1) - agree
+    return agree >= dig - 2 and log10E < -10, agree, log10E
 if determined:
-    mp.mp.dps = DIG; S = +x[0]; poly = None; tried = 0
+    Sfull = +x[0]; mp.mp.dps = DIG; S = +x[0]; poly = None; tried = 0; rejected = []
     for deg in range(1, args.maxdeg+1):
         maxc = int(mp.mpf(10)**min(30, int(0.75*DIG)//(deg+1)))   # 係数の桁 × (次数 + 1) を桁数の 3/4 までに（偽の関係を避ける）
         if maxc < 10: break
         tried = deg; p = mp.findpoly(S, deg, maxcoeff=maxc, maxsteps=20000)
-        if p: poly = p; break
+        if p:
+            acc, agree, log10E = poly_accept([int(c) for c in p], Sfull, DIG)
+            mp.mp.dps = DIG
+            if acc: poly = p; out["poly_check"] = {"agree_digits": agree, "log10E": round(log10E, 1)}; break
+            rejected.append({"deg": len(p)-1, "agree_digits": agree, "log10E": round(log10E, 1)})
+            print(f"  次数 {len(p)-1} の関係は退けた（根と S の一致 {agree} 桁／信頼できる桁 {DIG}、log10 E = {log10E:.1f}）")
+    if rejected: out["poly_rejected"] = rejected
     if poly:
         if poly[0] < 0: poly = [-c for c in poly]
         print(f"多項式（次数 {len(poly)-1}、高い次数から）: {poly}"); out["poly"] = poly
@@ -347,6 +504,14 @@ if determined:
             r = min(rts, key=lambda r: abs(complex(sp.N(r, 30)) - float(S)))
             cf = sp.nsimplify(sp.radsimp(sp.simplify(r))); cf = cf if sp.count_ops(cf) <= sp.count_ops(r) else r
             out["closed_form"] = re.sub(r"√\((\d+)\)", r"√\1", str(cf).replace("sqrt", "√")); print(f"閉じた式: {out['closed_form']}")
+        elif len(poly)-1 <= 16:                            # 5 次以上は √ を足した体で割って根号の式を試す（radicalize.py、11-12）
+            try:
+                _d = os.path.dirname(os.path.abspath(__file__))
+                while not os.path.exists(os.path.join(_d, "radicalize.py")) and os.path.dirname(_d) != _d: _d = os.path.dirname(_d)
+                sys.path.insert(0, _d); from radicalize import radical_high
+                cf5 = radical_high(poly, S)[1]
+                if cf5: out["closed_form"] = cf5; out["closed_form_method"] = "radicalize"; print(f"閉じた式（radicalize）: {cf5}")
+            except Exception as ex: print(f"radicalize 失敗: {ex}")
     else:
         print(f"次数 {tried} までの多項式は見つからなかった（{DIG} 桁で探せる範囲。係数の上限は次数とともに下がる）")
         out["poly_searched_degree"] = tried

@@ -1,0 +1,29 @@
+{
+ "record": "dodintet_n40",
+ "piece": "dodecahedron",
+ "container": "tetrahedron",
+ "n": 40,
+ "s0": 18.1255796738715,
+ "tol": 2.3470853836659737e-06,
+ "contacts": {
+  "w": 54,
+  "vf": 110,
+  "ee": 73
+ },
+ "equations": 277,
+ "variables": 281,
+ "rank": 228,
+ "kernel": 53,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "5.98e-123",
+ "determined": true,
+ "minimize": "済",
+ "quick": false,
+ "recheck_diff": "1.72e-123",
+ "family": false,
+ "digits": 117,
+ "s": "18.1255756406005095415658540096643311074865276462083111324582277780081607452389053175074966096144776429465400304914085",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

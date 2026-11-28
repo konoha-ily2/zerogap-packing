@@ -31,5 +31,7 @@
   0,
   14641
  ],
- "closed_form": "11*√(3*√5 + 7)/6"
+ "closed_form": "11*(√10 + 3*√2)/12",
+ "closed_form_orig": "11*√(3*√5 + 7)/6",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

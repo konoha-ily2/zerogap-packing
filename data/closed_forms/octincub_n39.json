@@ -1,0 +1,43 @@
+{
+ "record": "octincub_n39",
+ "piece": "octahedron",
+ "container": "cube",
+ "n": 39,
+ "s0": 3.2328607485449,
+ "tol": 1.979061206521182e-06,
+ "contacts": {
+  "w": 96,
+  "vf": 36,
+  "ee": 126
+ },
+ "equations": 297,
+ "variables": 274,
+ "rank": 271,
+ "kernel": 3,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "7.95e-127",
+ "determined": true,
+ "minimize": "済",
+ "quick": false,
+ "recheck_diff": "2.07e-23",
+ "family": false,
+ "digits": 19,
+ "s": "3.232860252598434825",
+ "poly": [
+  1,
+  -5,
+  3,
+  9,
+  1,
+  -8,
+  8,
+  -2,
+  1,
+  7,
+  -5,
+  5,
+  5,
+  -2
+ ]
+}

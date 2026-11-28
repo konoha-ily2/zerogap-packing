@@ -1,0 +1,29 @@
+{
+ "record": "octinico_n08",
+ "piece": "octahedron",
+ "container": "icosahedron",
+ "n": 8,
+ "s0": 1.5713626999366,
+ "tol": 9.815626942067092e-06,
+ "contacts": {
+  "w": 42,
+  "vf": 6,
+  "ee": 18
+ },
+ "equations": 74,
+ "variables": 57,
+ "rank": 57,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "2.05e-132",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "4.64e-133",
+ "family": false,
+ "digits": 117,
+ "s": "1.57136247175163676230534069982122936557197181469927978198897505136018503638737355044069354778447970115308493894807133",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

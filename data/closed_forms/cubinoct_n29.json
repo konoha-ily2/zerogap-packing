@@ -1,0 +1,43 @@
+{
+ "record": "cubinoct_n29",
+ "piece": "cube",
+ "container": "octahedron",
+ "n": 29,
+ "s0": 4.8924324554277,
+ "tol": 2.6591341179596707e-05,
+ "contacts": {
+  "w": 103,
+  "vf": 71,
+  "ee": 91
+ },
+ "equations": 294,
+ "variables": 204,
+ "rank": 199,
+ "kernel": 5,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "7.21e-131",
+ "determined": true,
+ "minimize": "済",
+ "quick": false,
+ "recheck_diff": "1.14e-24",
+ "family": false,
+ "digits": 20,
+ "s": "4.8924318203668510953",
+ "poly": [
+  0,
+  -1,
+  5,
+  -1,
+  2,
+  0,
+  6,
+  7,
+  5,
+  -2,
+  -9,
+  -6,
+  -8,
+  5
+ ]
+}

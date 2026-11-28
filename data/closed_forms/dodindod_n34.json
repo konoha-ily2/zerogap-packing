@@ -16,7 +16,7 @@
  "kernel": 17,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "4.71e-121",
+ "residual": "5.2e-121",
  "determined": true,
  "minimize": "済",
  "quick": false,

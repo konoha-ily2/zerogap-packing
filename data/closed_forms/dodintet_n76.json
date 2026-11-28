@@ -1,0 +1,37 @@
+{
+ "record": "dodintet_n76",
+ "piece": "dodecahedron",
+ "container": "tetrahedron",
+ "n": 76,
+ "s0": 20.59421373723,
+ "tol": 6.673880158452559e-05,
+ "contacts": {
+  "w": 94,
+  "vf": 4200,
+  "ee": 0
+ },
+ "equations": 4370,
+ "variables": 533,
+ "rank": 533,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "2.98e-134",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-4.09e-131",
+ "family": false,
+ "digits": 117,
+ "s": "20.5942105014366347136026202088908747553015215661597420501538306585249711269560536708758603921812384056506250867268856",
+ "poly": [
+  1,
+  0,
+  -486,
+  0,
+  26244
+ ],
+ "closed_form": "9*(√2 + √10)/2",
+ "closed_form_orig": "9*√(√5 + 3)",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

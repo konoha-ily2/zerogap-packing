@@ -1,0 +1,33 @@
+{
+ "record": "dodincub_n93",
+ "piece": "dodecahedron",
+ "container": "cube",
+ "n": 93,
+ "s0": 10.7082065595504,
+ "tol": 5.807354625121589e-05,
+ "contacts": {
+  "w": 182,
+  "vf": 4538,
+  "ee": 22
+ },
+ "equations": 4835,
+ "variables": 652,
+ "rank": 646,
+ "kernel": 6,
+ "kernel_s_component": 5.795572858098874e-19,
+ "converged": true,
+ "residual": "1.48e-134",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "4.58e-131",
+ "family": false,
+ "digits": 117,
+ "s": "10.7082039324993690892275210061938287063218550788345771728126917362315627769134146982432432251363468249085245284523214",
+ "poly": [
+  1,
+  -8,
+  -29
+ ],
+ "closed_form": "4 + 3*√5"
+}

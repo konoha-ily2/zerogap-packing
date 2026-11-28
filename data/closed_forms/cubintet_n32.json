@@ -31,5 +31,7 @@
   948,
   1633
  ],
- "closed_form": "1 + √(144*√2 + 246)/3"
+ "closed_form": "1 + √6 + 8*√3/3",
+ "closed_form_orig": "1 + √(144*√2 + 246)/3",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

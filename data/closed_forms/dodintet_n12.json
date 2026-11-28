@@ -1,0 +1,29 @@
+{
+ "record": "dodintet_n12",
+ "piece": "dodecahedron",
+ "container": "tetrahedron",
+ "n": 12,
+ "s0": 12.3798000265093,
+ "tol": 3.1038264541037374e-05,
+ "contacts": {
+  "w": 68,
+  "vf": 20,
+  "ee": 8
+ },
+ "equations": 108,
+ "variables": 85,
+ "rank": 85,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "1.97e-134",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-4.06e-132",
+ "family": false,
+ "digits": 117,
+ "s": "12.3797992599708481973227626365856879318661744174241068380356343935071728732588162641226780943842573570012523468602472",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

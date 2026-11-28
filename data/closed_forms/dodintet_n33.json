@@ -1,0 +1,37 @@
+{
+ "record": "dodintet_n33",
+ "piece": "dodecahedron",
+ "container": "tetrahedron",
+ "n": 33,
+ "s0": 16.0177215993903,
+ "tol": 6.673880847155828e-05,
+ "contacts": {
+  "w": 54,
+  "vf": 1596,
+  "ee": 0
+ },
+ "equations": 1683,
+ "variables": 232,
+ "rank": 232,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "4.59e-135",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-6.27e-132",
+ "family": false,
+ "digits": 117,
+ "s": "16.0177192788951603328020379402484581430122945514575771501196460677416442098547084106812247494742965377282639563431332",
+ "poly": [
+  1,
+  0,
+  -294,
+  0,
+  9604
+ ],
+ "closed_form": "7*(√2 + √10)/2",
+ "closed_form_orig": "7*√(√5 + 3)",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

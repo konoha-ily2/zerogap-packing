@@ -3,8 +3,8 @@
  "piece": "tetrahedron",
  "container": "octahedron",
  "n": 8,
- "s0": 1.7164664204785,
- "tol": 5.5045722910605515e-05,
+ "s0": 1.716463600888,
+ "tol": 1.4284154308854232e-05,
  "contacts": {
   "w": 38,
   "vf": 6,
@@ -16,11 +16,14 @@
  "kernel": 0,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "7.36e-66",
+ "residual": "6.88e-135",
  "determined": true,
  "minimize": "なし",
- "quick": true,
- "digits": 57,
- "s": "1.71646299100666751440268225229369692091805902144511601813",
- "poly_searched_degree": 24
+ "quick": false,
+ "recheck_diff": "7.16e-133",
+ "family": false,
+ "digits": 117,
+ "s": "1.71646299100666751440268225229369692091805902144511601812856265486528664666143479828806700946780871975135563122114448",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

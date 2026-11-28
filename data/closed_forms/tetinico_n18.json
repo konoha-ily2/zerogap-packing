@@ -1,0 +1,28 @@
+{
+ "record": "tetinico_n18",
+ "piece": "tetrahedron",
+ "container": "icosahedron",
+ "n": 18,
+ "s0": 1.0748556639602,
+ "tol": 1.4023579761657226e-06,
+ "contacts": {
+  "w": 72,
+  "vf": 12,
+  "ee": 26
+ },
+ "equations": 128,
+ "variables": 127,
+ "rank": 127,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "2.56e-132",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-2.77e-127",
+ "family": false,
+ "digits": 117,
+ "s": "1.07485528941711456580727573040262428254529250045315833945125305584932253655584850079789755029764040376068173978476954",
+ "poly_searched_degree": 24
+}

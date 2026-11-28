@@ -1,0 +1,28 @@
+{
+ "record": "tetinoct_n14",
+ "piece": "tetrahedron",
+ "container": "octahedron",
+ "n": 14,
+ "s0": 1.9247243796006,
+ "tol": 2.9083574634560502e-05,
+ "contacts": {
+  "w": 35,
+  "vf": 20,
+  "ee": 30
+ },
+ "equations": 99,
+ "variables": 99,
+ "rank": 93,
+ "kernel": 6,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "1.16e-122",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-2.1e-126",
+ "family": false,
+ "digits": 117,
+ "s": "1.9251892831064011796163899368178063821715718135309600223891193203634824695635931825396679317988171032040492650591143",
+ "poly_searched_degree": 24
+}

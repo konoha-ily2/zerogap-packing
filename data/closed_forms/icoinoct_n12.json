@@ -3,24 +3,24 @@
  "piece": "icosahedron",
  "container": "octahedron",
  "n": 12,
- "s0": 4.7861960907057,
- "tol": 8.969128476954671e-05,
+ "s0": 4.7861889755905,
+ "tol": 6.16487925041862e-05,
  "contacts": {
-  "w": 79,
+  "w": 73,
   "vf": 21,
   "ee": 23
  },
- "equations": 135,
+ "equations": 129,
  "variables": 85,
  "rank": 76,
  "kernel": 9,
- "kernel_s_component": 1.8163326749038794e-16,
+ "kernel_s_component": 1.8528758940934036e-16,
  "converged": true,
- "residual": "8.12e-135",
+ "residual": "1.89e-122",
  "determined": true,
  "minimize": "なし",
  "quick": false,
- "recheck_diff": "-9.29e-135",
+ "recheck_diff": "-1.48e-122",
  "family": false,
  "digits": 117,
  "s": "4.78618785006320926560241950038526890757883448537629899533509028436762464319793649725184410002035564812961037848612759",
@@ -31,5 +31,7 @@
   0,
   9801
  ],
- "closed_form": "3*√(225*√5 + 515)/20"
+ "closed_form": "27*√10/40 + 15*√2/8",
+ "closed_form_orig": "3*√(225*√5 + 515)/20",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

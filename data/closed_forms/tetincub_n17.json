@@ -1,0 +1,28 @@
+{
+ "record": "tetincub_n17",
+ "piece": "tetrahedron",
+ "container": "cube",
+ "n": 17,
+ "s0": 1.5879746463311,
+ "tol": 8.27579027476232e-06,
+ "contacts": {
+  "w": 48,
+  "vf": 19,
+  "ee": 41
+ },
+ "equations": 125,
+ "variables": 120,
+ "rank": 120,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "7.42e-128",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "6.17e-125",
+ "family": false,
+ "digits": 117,
+ "s": "1.58797409241327574912348994376039941748629197330849514346368338237138235081111397911623572725174065556798207840456744",
+ "poly_searched_degree": 24
+}

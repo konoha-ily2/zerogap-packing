@@ -16,11 +16,11 @@
  "kernel": 3,
  "kernel_s_component": 2.3907118626601426e-16,
  "converged": true,
- "residual": "4.75e-123",
+ "residual": "4.12e-123",
  "determined": true,
  "minimize": "なし",
  "quick": false,
- "recheck_diff": "2.04e-123",
+ "recheck_diff": "2.87e-123",
  "family": false,
  "digits": 117,
  "s": "7.84354702490859516517183228136860534116378775048935007236516489549730156715212427881965288123831631921096701105439164",
@@ -31,5 +31,7 @@
   5424,
   8161
  ],
- "closed_form": "2 + √(288*√2 + 822)/6"
+ "closed_form": "√6/2 + 2 + 8*√3/3",
+ "closed_form_orig": "2 + √(288*√2 + 822)/6",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

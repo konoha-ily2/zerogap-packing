@@ -1,0 +1,33 @@
+{
+ "record": "cubincub_n75",
+ "piece": "cube",
+ "container": "cube",
+ "n": 75,
+ "s0": 4.7071084640293,
+ "tol": 6.94868845523546e-05,
+ "contacts": {
+  "w": 404,
+  "vf": 3342,
+  "ee": 36
+ },
+ "equations": 3857,
+ "variables": 526,
+ "rank": 520,
+ "kernel": 6,
+ "kernel_s_component": 7.725141687142369e-16,
+ "converged": true,
+ "residual": "1.46e-30",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "2.05e-20",
+ "family": true,
+ "digits": 26,
+ "s": "4.7071067811865475244008444",
+ "poly": [
+  2,
+  -16,
+  31
+ ],
+ "closed_form": "√2/2 + 4"
+}

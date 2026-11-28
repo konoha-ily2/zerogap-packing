@@ -16,13 +16,14 @@
  "kernel": 7,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "1.38e-129",
+ "residual": "7.25e-128",
  "determined": true,
  "minimize": "済",
  "quick": false,
- "recheck_diff": "-4.24e-122",
+ "recheck_diff": "4.08e-122",
  "family": false,
  "digits": 117,
  "s": "3.31147119094750055756302592714080170741240100794410921120968008007243422859527498269516181741744280010780926636038994",
- "poly_searched_degree": 24
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

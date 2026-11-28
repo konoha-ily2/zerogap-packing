@@ -1,0 +1,26 @@
+{
+ "record": "octinoct_n84_desc",
+ "piece": "octahedron",
+ "container": "octahedron",
+ "n": 84,
+ "s0": 4.956364233711528,
+ "tol": 1.094119364663578e-06,
+ "contacts": {
+  "w": 172,
+  "vf": 67,
+  "ee": 273
+ },
+ "equations": 596,
+ "variables": 589,
+ "rank": 584,
+ "kernel": 5,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "4.74e-68",
+ "determined": true,
+ "minimize": "なし",
+ "quick": true,
+ "digits": 57,
+ "s": "4.95636254680276493142533619989675158636689783767083206214",
+ "poly_searched_degree": 24
+}

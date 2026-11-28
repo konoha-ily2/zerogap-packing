@@ -1,0 +1,29 @@
+{
+ "record": "cubinico_n29",
+ "piece": "cube",
+ "container": "icosahedron",
+ "n": 29,
+ "s0": 2.9547240769187,
+ "tol": 3.894135308918414e-06,
+ "contacts": {
+  "w": 65,
+  "vf": 59,
+  "ee": 83
+ },
+ "equations": 236,
+ "variables": 204,
+ "rank": 203,
+ "kernel": 1,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "1.49e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-1.69e-122",
+ "family": false,
+ "digits": 117,
+ "s": "2.95472321129123067121251126636315406835844261252584280781088887386455511941192452862942805368535958238417076282222521",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

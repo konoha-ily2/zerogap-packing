@@ -1,0 +1,33 @@
+{
+ "record": "icoincub_n33",
+ "piece": "icosahedron",
+ "container": "cube",
+ "n": 33,
+ "s0": 5.1087468718922,
+ "tol": 5.498222677930992e-05,
+ "contacts": {
+  "w": 98,
+  "vf": 0,
+  "ee": 366
+ },
+ "equations": 497,
+ "variables": 232,
+ "rank": 229,
+ "kernel": 3,
+ "kernel_s_component": 2.336518183130749e-16,
+ "converged": true,
+ "residual": "2.68e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-7.61e-122",
+ "family": false,
+ "digits": 117,
+ "s": "5.10874597374975464581070261351982227468072141954678001164938011964560774657743904931681680977524598746442620550923608",
+ "poly": [
+  9,
+  -45,
+  -5
+ ],
+ "closed_form": "5/2 + 7*√5/6"
+}

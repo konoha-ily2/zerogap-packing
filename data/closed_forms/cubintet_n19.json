@@ -1,0 +1,37 @@
+{
+ "record": "cubintet_n19",
+ "piece": "cube",
+ "container": "tetrahedron",
+ "n": 19,
+ "s0": 6.75889260226,
+ "tol": 1.2918009097708147e-06,
+ "contacts": {
+  "w": 55,
+  "vf": 14,
+  "ee": 17
+ },
+ "equations": 105,
+ "variables": 134,
+ "rank": 83,
+ "kernel": 51,
+ "kernel_s_component": 3.5963179306383746e-16,
+ "converged": true,
+ "residual": "2.77e-123",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.89e-129",
+ "family": false,
+ "digits": 117,
+ "s": "6.75889081954168115623387919671372121455635448573717763250710187318687106666904840931472101544763833571942945644715646",
+ "poly": [
+  9,
+  -72,
+  12,
+  528,
+  -668
+ ],
+ "closed_form": "2 + 4*√3/3 + √6",
+ "closed_form_orig": "2 + √(72*√2 + 102)/3",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

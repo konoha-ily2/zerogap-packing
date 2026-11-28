@@ -31,5 +31,7 @@
   -15960,
   17401
  ],
- "closed_form": "√(72*√2 + 102)/6 + 5"
+ "closed_form": "2*√3/3 + √6/2 + 5",
+ "closed_form_orig": "√(72*√2 + 102)/6 + 5",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

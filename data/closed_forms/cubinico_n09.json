@@ -3,8 +3,8 @@
  "piece": "cube",
  "container": "icosahedron",
  "n": 9,
- "s0": 2.1057091217115,
- "tol": 5.256119432055196e-05,
+ "s0": 2.1057035038784,
+ "tol": 8.097571234546683e-06,
  "contacts": {
   "w": 27,
   "vf": 13,
@@ -14,13 +14,16 @@
  "variables": 64,
  "rank": 63,
  "kernel": 1,
- "kernel_s_component": 1.4507987006936977e-16,
+ "kernel_s_component": 0.0,
  "converged": true,
- "residual": "5.29e-61",
+ "residual": "1.35e-121",
  "determined": true,
  "minimize": "なし",
- "quick": true,
- "digits": 57,
- "s": "2.10570299648973382236011645429411776881538456823148819899",
- "poly_searched_degree": 24
+ "quick": false,
+ "recheck_diff": "-5.9e-122",
+ "family": false,
+ "digits": 117,
+ "s": "2.10570299648973382236011645429411776881538456823148819898727347818128155355553197588137835726770192190607230046760104",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

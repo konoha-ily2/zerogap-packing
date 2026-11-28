@@ -22,5 +22,6 @@
  "quick": true,
  "digits": 57,
  "s": "4.70898784608479488850631738888939102582583838682598342751",
- "poly_searched_degree": 24
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

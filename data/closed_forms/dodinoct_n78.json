@@ -1,0 +1,37 @@
+{
+ "record": "dodinoct_n78",
+ "piece": "dodecahedron",
+ "container": "octahedron",
+ "n": 78,
+ "s0": 12.5853538528328,
+ "tol": 8.173798496293632e-05,
+ "contacts": {
+  "w": 102,
+  "vf": 4522,
+  "ee": 0
+ },
+ "equations": 4702,
+ "variables": 547,
+ "rank": 547,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "7.28e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.06e-120",
+ "family": false,
+ "digits": 116,
+ "s": "12.585350861989054547201601238766645683795374290430953475094007624654149022028699465535248017444090136786493108555319",
+ "poly": [
+  4,
+  0,
+  -726,
+  0,
+  14641
+ ],
+ "closed_form": "11*(√2 + √10)/4",
+ "closed_form_orig": "11*√(√5 + 3)/2",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

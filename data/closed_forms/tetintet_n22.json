@@ -16,11 +16,14 @@
  "kernel": 1,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "4.98e-74",
+ "residual": "1.62e-131",
  "determined": true,
  "minimize": "済",
- "quick": true,
- "digits": 57,
- "s": "3.34340029030713218759376127005554937523545255429649657821",
- "poly_searched_degree": 24
+ "quick": false,
+ "recheck_diff": "4.15e-128",
+ "family": false,
+ "digits": 117,
+ "s": "3.34340029030713218759376127005554937523545255429649657694286349024004399116501896450139880758664744424647843797299768",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

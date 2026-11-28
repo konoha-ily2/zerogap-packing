@@ -1,0 +1,28 @@
+{
+ "record": "tetindod_n71_desc",
+ "piece": "tetrahedron",
+ "container": "dodecahedron",
+ "n": 71,
+ "s0": 1.2708940859488747,
+ "tol": 1.0961550629252315e-06,
+ "contacts": {
+  "w": 137,
+  "vf": 171,
+  "ee": 226
+ },
+ "equations": 605,
+ "variables": 498,
+ "rank": 498,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "3.43e-130",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-3.46e-130",
+ "family": false,
+ "digits": 117,
+ "s": "1.27089350468105316322032975209501231612194728533389254620381006122323018350005150206624073460674537810473256715567613",
+ "poly_searched_degree": 24
+}

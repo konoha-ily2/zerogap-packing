@@ -1,0 +1,37 @@
+{
+ "record": "icoinoct_n94",
+ "piece": "icosahedron",
+ "container": "octahedron",
+ "n": 94,
+ "s0": 9.2561504005341,
+ "tol": 6.73392002626745e-05,
+ "contacts": {
+  "w": 237,
+  "vf": 0,
+  "ee": 1368
+ },
+ "equations": 1699,
+ "variables": 659,
+ "rank": 630,
+ "kernel": 29,
+ "kernel_s_component": 2.979957016653827e-16,
+ "converged": true,
+ "residual": "3.97e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.03e-122",
+ "family": false,
+ "digits": 117,
+ "s": "9.25614793410958059800494964632726596178571345682007630798443008345598984253194917236926338920278126674048602855697118",
+ "poly": [
+  4,
+  0,
+  -350,
+  0,
+  625
+ ],
+ "closed_form": "5*(√10 + 3*√2)/4",
+ "closed_form_orig": "√(75*√5/4 + 175/4)",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

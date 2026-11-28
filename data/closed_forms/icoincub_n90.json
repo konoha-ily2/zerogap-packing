@@ -1,0 +1,33 @@
+{
+ "record": "icoincub_n90",
+ "piece": "icosahedron",
+ "container": "cube",
+ "n": 90,
+ "s0": 6.8541032134633,
+ "tol": 5.498222685945927e-05,
+ "contacts": {
+  "w": 186,
+  "vf": 0,
+  "ee": 1290
+ },
+ "equations": 1566,
+ "variables": 631,
+ "rank": 625,
+ "kernel": 6,
+ "kernel_s_component": 1.4285447492187398e-16,
+ "converged": true,
+ "residual": "6.44e-135",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.13e-128",
+ "family": false,
+ "digits": 117,
+ "s": "6.85410196624968454461376050309691435316092753941728858640634586811578138845670734912162161256817341245426226422616068",
+ "poly": [
+  1,
+  -7,
+  1
+ ],
+ "closed_form": "3*√5/2 + 7/2"
+}

@@ -1,0 +1,26 @@
+{
+ "record": "tetindod_n08_desc",
+ "piece": "tetrahedron",
+ "container": "dodecahedron",
+ "n": 8,
+ "s0": 0.7155351075125045,
+ "tol": 1.037988136352472e-05,
+ "contacts": {
+  "w": 25,
+  "vf": 25,
+  "ee": 14
+ },
+ "equations": 72,
+ "variables": 57,
+ "rank": 57,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "6.08e-75",
+ "determined": true,
+ "minimize": "なし",
+ "quick": true,
+ "digits": 57,
+ "s": "0.715534692853011990596577604750685061773954520411178197689",
+ "poly_searched_degree": 24
+}

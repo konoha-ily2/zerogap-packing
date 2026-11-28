@@ -31,5 +31,7 @@
   324,
   -423
  ],
- "closed_form": "3 + 2*√(6*√2 + 9)"
+ "closed_form": "3 + 2*√3 + 2*√6",
+ "closed_form_orig": "3 + 2*√(6*√2 + 9)",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

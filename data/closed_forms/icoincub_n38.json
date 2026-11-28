@@ -1,0 +1,37 @@
+{
+ "record": "icoincub_n38",
+ "piece": "icosahedron",
+ "container": "cube",
+ "n": 38,
+ "s0": 5.3994969300368,
+ "tol": 6.733920054682505e-05,
+ "contacts": {
+  "w": 72,
+  "vf": 0,
+  "ee": 480
+ },
+ "equations": 590,
+ "variables": 267,
+ "rank": 267,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "6.62e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "1.07e-121",
+ "family": false,
+ "digits": 117,
+ "s": "5.39949552563956970635081543473874502545182623190775911925591070378145456916297959741348460787119812171563591708973581",
+ "poly": [
+  529,
+  7038,
+  -43505,
+  -60894,
+  39601
+ ],
+ "closed_form": "(-153 - 57*√5 + 76*√10 + 204*√2)/46",
+ "closed_form_orig": "-153/46 + (3*√(11053 - 2584*√10) + 76*√10)/46",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

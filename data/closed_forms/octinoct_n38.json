@@ -16,7 +16,7 @@
  "kernel": 1,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "2.29e-127",
+ "residual": "3.17e-128",
  "determined": true,
  "minimize": "済",
  "quick": false,
@@ -24,5 +24,6 @@
  "family": false,
  "digits": 117,
  "s": "3.91696323397865696239781877262200865282090976621951126214304328429882300635436866358559635772161574698129697116697567",
- "poly_searched_degree": 24
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
 }

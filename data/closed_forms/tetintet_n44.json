@@ -1,0 +1,29 @@
+{
+ "record": "tetintet_n44",
+ "piece": "tetrahedron",
+ "container": "tetrahedron",
+ "n": 44,
+ "s0": 4.2348616334481,
+ "tol": 1.1063783977128377e-06,
+ "contacts": {
+  "w": 110,
+  "vf": 128,
+  "ee": 113
+ },
+ "equations": 395,
+ "variables": 309,
+ "rank": 289,
+ "kernel": 20,
+ "kernel_s_component": 2.730133998221466e-16,
+ "converged": true,
+ "residual": "1.22e-127",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-6.45e-126",
+ "family": false,
+ "digits": 117,
+ "s": "4.23486017309207846075071994875298667390368767974911726617392876159513086524667606316896202690363431973060457208887616",
+ "poly_searched_degree": 96,
+ "poly_method": "lll"
+}

@@ -1,0 +1,37 @@
+{
+ "record": "icointet_n33",
+ "piece": "icosahedron",
+ "container": "tetrahedron",
+ "n": 33,
+ "s0": 10.3256213051221,
+ "tol": 5.498222679155253e-05,
+ "contacts": {
+  "w": 165,
+  "vf": 224,
+  "ee": 224
+ },
+ "equations": 646,
+ "variables": 232,
+ "rank": 232,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "2.64e-122",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-4.12e-123",
+ "family": false,
+ "digits": 117,
+ "s": "10.3256194905920775352040295602695647823170953006721868617761373327149742203040796122615781543915560063910388448680211",
+ "poly": [
+  25,
+  0,
+  -2670,
+  0,
+  484
+ ],
+ "closed_form": "7*√2/2 + 17*√10/10",
+ "closed_form_orig": "√(595*√5 + 1335)/5",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

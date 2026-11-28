@@ -1,0 +1,28 @@
+{
+ "record": "icoincub_n16",
+ "piece": "icosahedron",
+ "container": "cube",
+ "n": 16,
+ "s0": 4.194878316608,
+ "tol": 1.9395625090572413e-05,
+ "contacts": {
+  "w": 46,
+  "vf": 13,
+  "ee": 41
+ },
+ "equations": 116,
+ "variables": 113,
+ "rank": 113,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "4.47e-121",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-5.31e-122",
+ "family": false,
+ "digits": 117,
+ "s": "4.19487730193640580771213420825465791674861626437467657502040703957822109342267427401397813437072720853764015849864756",
+ "poly_searched_degree": 24
+}

@@ -1,0 +1,26 @@
+{
+ "record": "octinico_n65_desc_desc",
+ "piece": "octahedron",
+ "container": "icosahedron",
+ "n": 65,
+ "s0": 2.9775440583144257,
+ "tol": 4.77857222885974e-06,
+ "contacts": {
+  "w": 120,
+  "vf": 73,
+  "ee": 234
+ },
+ "equations": 492,
+ "variables": 456,
+ "rank": 452,
+ "kernel": 4,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "7.25e-70",
+ "determined": true,
+ "minimize": "なし",
+ "quick": true,
+ "digits": 57,
+ "s": "2.97754306247223410660328945924040547984857428475161311216",
+ "poly_searched_degree": 24
+}

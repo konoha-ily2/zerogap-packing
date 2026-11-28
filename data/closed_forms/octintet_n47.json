@@ -1,0 +1,32 @@
+{
+ "record": "octintet_n47",
+ "piece": "octahedron",
+ "container": "tetrahedron",
+ "n": 47,
+ "s0": 6.7647078016627,
+ "tol": 5.447628102595214e-07,
+ "contacts": {
+  "w": 167,
+  "vf": 204,
+  "ee": 211
+ },
+ "equations": 629,
+ "variables": 330,
+ "rank": 293,
+ "kernel": 37,
+ "kernel_s_component": 8.885688455496668e-16,
+ "converged": true,
+ "residual": "1.0e-134",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "-5.71e-135",
+ "family": false,
+ "digits": 117,
+ "s": "6.76470588235294117647058823529411764705882352941176470588235294117647058823529411764705882352941176470588235294117647",
+ "poly": [
+  17,
+  -115
+ ],
+ "closed_form": "115/17"
+}

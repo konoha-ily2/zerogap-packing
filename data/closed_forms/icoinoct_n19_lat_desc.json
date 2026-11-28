@@ -31,5 +31,7 @@
   0,
   121
  ],
- "closed_form": "√(595*√5 + 1335)/10"
+ "closed_form": "7*√2/4 + 17*√10/20",
+ "closed_form_orig": "√(595*√5 + 1335)/10",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
 }

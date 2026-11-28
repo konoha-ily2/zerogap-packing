@@ -16,11 +16,26 @@
  "kernel": 20,
  "kernel_s_component": 0.0,
  "converged": true,
- "residual": "1.35e-65",
+ "residual": "6.5e-123",
  "determined": true,
  "minimize": "済",
- "quick": true,
- "digits": 57,
- "s": "2.93151457796504963793764144476646583025580356072322248362",
- "poly_searched_degree": 24
+ "quick": false,
+ "recheck_diff": "3.05e-21",
+ "family": false,
+ "digits": 17,
+ "s": "2.9315145779650496",
+ "poly": [
+  1,
+  -3,
+  2,
+  -2,
+  -7,
+  -9,
+  5,
+  -2,
+  -4,
+  5,
+  -2,
+  5
+ ]
 }

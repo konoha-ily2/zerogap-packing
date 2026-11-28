@@ -1,0 +1,37 @@
+{
+ "record": "octindod_n21",
+ "piece": "octahedron",
+ "container": "dodecahedron",
+ "n": 21,
+ "s0": 1.2794116861938,
+ "tol": 5.683268559968582e-05,
+ "contacts": {
+  "w": 120,
+  "vf": 960,
+  "ee": 0
+ },
+ "equations": 1101,
+ "variables": 148,
+ "rank": 142,
+ "kernel": 6,
+ "kernel_s_component": 1.0005994570963806e-19,
+ "converged": true,
+ "residual": "4.28e-123",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "5.75e-125",
+ "family": false,
+ "digits": 117,
+ "s": "1.27941134718158617474004633068373701458380972099236102145268940944272142475721447700996553166620480329203462609962074",
+ "poly": [
+  9,
+  42,
+  -13,
+  -78,
+  9
+ ],
+ "closed_form": "(-7 - 2*√2 + 2*√10 + 5*√5)/6",
+ "closed_form_orig": "-7/6 + (4*√(3 - √5) + 5*√5)/6",
+ "closed_form_denest": "CF28 2026-11-22 (depth 2 -> 1)"
+}

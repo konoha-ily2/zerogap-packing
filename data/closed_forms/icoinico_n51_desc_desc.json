@@ -1,0 +1,26 @@
+{
+ "record": "icoinico_n51_desc_desc",
+ "piece": "icosahedron",
+ "container": "icosahedron",
+ "n": 51,
+ "s0": 4.389893053417312,
+ "tol": 1.1719140317154105e-05,
+ "contacts": {
+  "w": 131,
+  "vf": 66,
+  "ee": 128
+ },
+ "equations": 376,
+ "variables": 358,
+ "rank": 354,
+ "kernel": 4,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "4.43e-68",
+ "determined": true,
+ "minimize": "なし",
+ "quick": true,
+ "digits": 57,
+ "s": "4.38989177181597915943440386497114282808585786840887114746",
+ "poly_searched_degree": 24
+}

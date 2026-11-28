@@ -1,0 +1,28 @@
+{
+ "record": "cubindod_n11",
+ "piece": "cube",
+ "container": "dodecahedron",
+ "n": 11,
+ "s0": 1.4664538682912,
+ "tol": 3.082122268277192e-05,
+ "contacts": {
+  "w": 31,
+  "vf": 24,
+  "ee": 32
+ },
+ "equations": 98,
+ "variables": 78,
+ "rank": 78,
+ "kernel": 0,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "1.73e-134",
+ "determined": true,
+ "minimize": "なし",
+ "quick": false,
+ "recheck_diff": "4.96e-131",
+ "family": false,
+ "digits": 117,
+ "s": "1.46645347932441435633190666439844109419774969745116466761628367413115045099444043493227112971248931205103356173623412",
+ "poly_searched_degree": 24
+}

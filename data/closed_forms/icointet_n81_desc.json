@@ -1,0 +1,26 @@
+{
+ "record": "icointet_n81_desc",
+ "piece": "icosahedron",
+ "container": "tetrahedron",
+ "n": 81,
+ "s0": 13.616606133628215,
+ "tol": 1.983084680091115e-06,
+ "contacts": {
+  "w": 184,
+  "vf": 101,
+  "ee": 235
+ },
+ "equations": 601,
+ "variables": 568,
+ "rank": 565,
+ "kernel": 3,
+ "kernel_s_component": 0.0,
+ "converged": true,
+ "residual": "1.06e-66",
+ "determined": true,
+ "minimize": "済",
+ "quick": true,
+ "digits": 57,
+ "s": "13.6166018486327468524674734643246107194307422333064228261",
+ "poly_searched_degree": 24
+}
