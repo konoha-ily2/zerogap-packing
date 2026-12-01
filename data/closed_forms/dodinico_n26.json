@@ -24,17 +24,22 @@
  "family": false,
  "digits": 15,
  "s": "5.61552454180678",
- "poly": [
-  0,
-  1,
-  -5,
-  -3,
-  -3,
-  1,
-  7,
-  8,
-  -8,
-  -5,
-  8
- ]
+ "poly_unaccepted": {
+  "poly": [
+   0,
+   1,
+   -5,
+   -3,
+   -3,
+   1,
+   7,
+   8,
+   -8,
+   -5,
+   8
+  ],
+  "agree_digits": 11,
+  "log10E": 2.5,
+  "note": "Fails the acceptance check of v1.5.0 (the nearest root of the polynomial must agree with s to at least digits - 2 digits, and log10 E = (degree + 1) log10(2H + 1) - agreeing digits must be below -10). Kept only as an unconfirmed candidate."
+ }
 }

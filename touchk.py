@@ -30,7 +30,7 @@ def solid_k(name, SOL):
         if h.sign() < 0: nn = [-t for t in nn]; h = -h
         assert all(T.dot(nn, v) == h for v in (V[j] for j in f)), "面が平らでない"
         N.append(nn); H.append(h)
-    E = sorted({tuple(sorted((f[k], f[(k+1) % len(f)]))) for f in e["faces"] for k in range(len(f))})
+    E = T.solid_ok(V, N, H, e["faces"], name)                         # 立体の定義を正確な数で確かめる（v1.5.1）
     return V, N, H, E
 def pw(x, k):
     r = K(1)
@@ -246,7 +246,8 @@ def one(rid):
             if code == 0: break
         if first[1] == 0: break
     dd, code, msg, info = first
-    os.makedirs(OUT, exist_ok=True); json.dump(dd, open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"), indent=1)
+    if code == 0:                                         # 不合格の配置は書かない（前の合格の JSON を上書きしない、v1.5.1）
+        os.makedirs(OUT, exist_ok=True); json.dump(dd, open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"), indent=1)
     return ("EXACT-VALID" if code == 0 else msg.split("：")[0]), (msg + "。" if code else "") + info + ("" if code == 0 else f"［一次方程式：{lin_fail}］")
 
 def targets():
@@ -262,11 +263,39 @@ def targets():
         out.append(rid)
     return out
 
+def check_file(fn):
+    """書き出した配置 1 本を、数の型 K の certify_touch.check で検査し直す（Q(√2) の旧形式 [a, b] も読める）"""
+    SOL = json.load(open(os.path.join(PP, "src", "solids_exact.json"), encoding="utf-8"))
+    try: return T.check(json.load(open(fn, encoding="utf-8")), SOL, quiet=True)
+    except Exception as ex: return 1, f"{type(ex).__name__}: {ex}"
+
+def recheck(D=OUT, jobs=None, timeout=3600):
+    """D の配置 *.json をすべて検査し直す（v1.5.1）。子プロセスで並列。不合格・異常終了・時間切れ・0 本なら 1"""
+    from concurrent.futures import ThreadPoolExecutor
+    fs = sorted(glob.glob(os.path.join(D, "*.json"))); print(len(fs), "本", flush=True)
+    NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    def run(fn):
+        try:
+            o = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__), "--check", fn], capture_output=True, text=True,
+                               encoding="utf-8", timeout=timeout, creationflags=NOWIN)
+            line = (o.stdout.strip().splitlines() or [f"{os.path.basename(fn)}\t異常終了\t{(o.stderr.strip().splitlines() or [''])[-1]}"])[-1]
+        except subprocess.TimeoutExpired: line = f"{os.path.basename(fn)}\t時間切れ\t"
+        print(line, flush=True); return line
+    with ThreadPoolExecutor(jobs or max(1, os.cpu_count() - 4)) as ex: res = list(ex.map(run, fs))
+    bad = [l for l in res if l.split("\t")[1] != "EXACT-VALID"]
+    print(f"EXACT-VALID {len(res) - len(bad)} / {len(res)}" + "".join(f"\n  {l}" for l in bad))
+    return 1 if bad or not res else 0
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--check":                               # python touchk.py --check 配置.json
+        code, msg = check_file(sys.argv[2]); print(f"{os.path.basename(sys.argv[2])}\t{'EXACT-VALID' if code == 0 else '不合格'}\t{msg}"); sys.exit(code)
+    if sys.argv[1] == "--recheck":                             # python touchk.py --recheck [フォルダ] [並列数]
+        sys.exit(recheck(*sys.argv[2:3], *[int(t) for t in sys.argv[3:4]]))
     if sys.argv[1] != "--all":
-        st, info = one(sys.argv[1]); print(f"{sys.argv[1]}\t{st}\t{info}"); sys.exit(0)
+        st, info = one(sys.argv[1]); print(f"{sys.argv[1]}\t{st}\t{info}"); sys.exit(0 if st == "EXACT-VALID" else 1)
     from concurrent.futures import ThreadPoolExecutor
     NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0); ids = targets(); print(len(ids), "件", flush=True)
+    if not ids: print("対象が 0 件"); sys.exit(1)
     def run(rid):
         try:
             o = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__), rid], capture_output=True, text=True,
@@ -277,3 +306,7 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(max(1, os.cpu_count() - 4)) as ex: res = list(ex.map(run, ids))
     with open(os.path.join(OUT, "summary_k.tsv"), "w", encoding="utf-8") as w:
         w.write("record\tstatus\tinfo\n"); w.writelines(l + "\n" for l in res)
+    # 丸められない記録があるのは普通のこと。子が異常終了・時間切れなら終了コード 1（v1.5.1）
+    bad = [l for l in res if l.split("\t")[1] in ("異常終了", "時間切れ")]
+    print(f"EXACT-VALID {sum(l.split(chr(9))[1] == 'EXACT-VALID' for l in res)} / {len(res)}、異常終了・時間切れ {len(bad)}")
+    sys.exit(1 if bad else 0)

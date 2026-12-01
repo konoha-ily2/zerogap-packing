@@ -307,6 +307,12 @@ def second_order(n, rows, cs, pos, lam, loaded):
 
 def main(fn):
     d = json.load(open(fn, encoding="utf-8")); SOL = json.load(open(os.path.join(HERE, "data", "src", "solids_exact.json"), encoding="utf-8"))
+    # 入口で配置そのもの（はみ出し・重なり・駒数・立体の定義）を正確な数で確かめる。不合格なら証明書を作らない（v1.5.1）
+    try: vc, vmsg = T.check(d, SOL, quiet=True)
+    except Exception as ex: vc, vmsg = 1, f"{type(ex).__name__}: {ex}"
+    if vc:
+        print(f"{d.get('record_id', fn)}：配置が certify_touch の検査で不合格（{vmsg}）")
+        print("  判定：配置が不合格"); return 4
     n, rows, degen, tp, ndp, cs = contacts(d, SOL); nvar = 1 + 6*n
     kinds = {}
     for r in rows: kinds[r[0]] = kinds.get(r[0], 0) + 1
@@ -398,6 +404,10 @@ def run_all(out="force_summary.tsv", workers=None):
     with ThreadPoolExecutor(workers or max(1, os.cpu_count() - 4)) as ex: res = list(ex.map(one, ids))
     with open(os.path.join(D, out), "w", encoding="utf-8") as w:
         w.write("record\tstatus\tinfo\n"); w.writelines(l + "\n" for l in res)
+    # 判定（力が見つからない・二次で決着しない など）は結果のうち。配置が不合格・異常終了・時間切れ・0 件なら 1（v1.5.1）
+    bad = [l for l in res if l.split("\t")[1] in ("配置が不合格", "異常終了", "時間切れ")]
+    print(f"{len(res)} 件、配置が不合格・異常終了・時間切れ {len(bad)}")
+    return 1 if bad or not res else 0
 
 def use_k():
     """数の型を多重 2 次体（numfield.K）に差し替える（√5 などを含む配置用。touchk が certify_touch を差し替える）"""
@@ -408,5 +418,5 @@ def use_k():
 if __name__ == "__main__":
     if "--k" in sys.argv: use_k(); sys.argv.remove("--k")
     if sys.argv[1] == "--all":      # --all [出力のファイル名] [並列数]
-        run_all(*sys.argv[2:3], *[int(t) for t in sys.argv[3:4]]); sys.exit(0)
+        sys.exit(run_all(*sys.argv[2:3], *[int(t) for t in sys.argv[3:4]]))
     sys.exit(main(sys.argv[1]))

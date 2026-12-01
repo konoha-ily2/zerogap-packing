@@ -52,9 +52,9 @@ def run(rid):
     if os.path.exists(out) and not args.redo: return rid, "skip"
     t = time.time(); log = open(os.path.join(PP, "logs", "runs", rid + ".log"), "w", encoding="utf-8")
     try:
-        subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "algebraic3d.py"), files.get(rid, rid)] + (["--rid", rid, "--outdir", CF] if IMP else [])+ [] + (["--quick"] if args.quick else []), stdout=log, stderr=subprocess.STDOUT,
+        o = subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "algebraic3d.py"), files.get(rid, rid)] + (["--rid", rid, "--outdir", CF] if IMP else [])+ [] + (["--quick"] if args.quick else []), stdout=log, stderr=subprocess.STDOUT,
                        timeout=args.timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        st = "ok"
+        st = "ok" if o.returncode == 0 else f"failed(rc={o.returncode})"   # 子の終了コードを見る（v1.5.1）
     except subprocess.TimeoutExpired: st = "timeout"
     log.close(); return rid, f"{st} {time.time()-t:.0f}s"
 
@@ -83,4 +83,7 @@ with ThreadPoolExecutor(args.jobs) as ex:
     for k, fu in enumerate(as_completed(futs), 1):
         rid, st = fu.result(); status[rid] = st
         print(f"[{k}/{len(ids)}] {rid} {st}", flush=True); summary()
-summary(); print("終わり", flush=True)
+summary()
+bad = [rid for rid, st in status.items() if not (st == "skip" or st.startswith("ok "))]
+print(f"終わり（{len(ids)} 件、子の失敗・時間切れ {len(bad)}{'：' + ' '.join(bad[:20]) if bad else ''}）", flush=True)
+sys.exit(1 if bad or not ids else 0)                       # 子の失敗・時間切れ・0 件なら 1（v1.5.1）

@@ -146,7 +146,8 @@ def one(rid):
         if code == 0 or first is None: first = (d, code, msg, info)
         if code == 0: break
     d, code, msg, info = first
-    os.makedirs(OUT, exist_ok=True); json.dump(d, open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"), indent=1)
+    if code == 0:                                         # 不合格の配置は書かない（前の合格の JSON を上書きしない、v1.5.1）
+        os.makedirs(OUT, exist_ok=True); json.dump(d, open(os.path.join(OUT, rid + ".json"), "w", encoding="utf-8"), indent=1)
     return ("EXACT-VALID" if code == 0 else msg.split("：")[0]), (msg + "。" if code else "") + info
 
 def targets():
@@ -160,8 +161,9 @@ def targets():
 
 if __name__ == "__main__":
     if sys.argv[1] != "--all":
-        st, info = one(sys.argv[1]); print(f"{sys.argv[1]}\t{st}\t{info}"); sys.exit(0)
+        st, info = one(sys.argv[1]); print(f"{sys.argv[1]}\t{st}\t{info}"); sys.exit(0 if st == "EXACT-VALID" else 1)
     NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0); ids = targets(); print(len(ids), "件", flush=True)
+    if not ids: print("対象が 0 件"); sys.exit(1)
     def run(rid):
         try:
             o = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.abspath(__file__), rid], capture_output=True, text=True,
@@ -173,3 +175,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "summary.tsv"), "w", encoding="utf-8") as w:
         w.write("record\tstatus\tinfo\n"); w.writelines(l + "\n" for l in res)
+    # 丸められない記録があるのは普通のこと。子が異常終了・時間切れなら終了コード 1（v1.5.1）
+    bad = [l for l in res if l.split("\t")[1] in ("異常終了", "時間切れ")]
+    print(f"EXACT-VALID {sum(l.split(chr(9))[1] == 'EXACT-VALID' for l in res)} / {len(res)}、異常終了・時間切れ {len(bad)}")
+    sys.exit(1 if bad else 0)

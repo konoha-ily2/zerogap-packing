@@ -8,7 +8,7 @@
 # 配置の形式：{"piece", "container", "n", "s", "pieces": [{"c": [x, y, z], "q": [w, a, b, d]}, ...]}
 #   数は "p/q"（有理数）か [a, b]（a + b√2、a と b は有理数の文字列）。回転は R = H(q)/|q|²（q の定数倍によらない）
 # 立体は solids_exact.json の最小多項式が x² − 2 のもの（正四面体・正八面体・立方体など）に限る
-import json, sys, os, itertools
+import json, sys, os, re, itertools
 from fractions import Fraction as Fr
 
 class Q2:
@@ -63,8 +63,23 @@ def solid(name, SOL):
         if h.sign() < 0: nn = [-t for t in nn]; h = -h       # 立体は原点を内部に含むので、h > 0 が外向き
         assert all(dot(nn, v) == h for v in (V[j] for j in f)), "面が平らでない"
         N.append(nn); H.append(h)
-    E = sorted({tuple(sorted((f[k], f[(k+1) % len(f)]))) for f in e["faces"] for k in range(len(f))})
+    E = solid_ok(V, N, H, e["faces"], name)
     return V, N, H, E
+
+def solid_ok(V, N, H, faces, name=""):
+    """立体の定義を正確な数で確かめ、辺の一覧を返す（v1.5.1）：面の並びに穴のない凸多面体であること。
+    すべての頂点がどの面の内側か面の上、どの面も 3 頂点以上で法線が 0 でない、各辺がちょうど 2 面に属する、V − E + F = 2"""
+    if len(faces) < 4: raise ValueError(f"{name}：面が 4 枚より少ない")
+    cnt = {}
+    for f, nn, h in zip(faces, N, H):
+        if len(f) < 3 or len(set(f)) != len(f) or iszero(nn) or h.sign() <= 0: raise ValueError(f"{name}：退化した面 {f}")
+        if any((h - dot(nn, v)).sign() < 0 for v in V): raise ValueError(f"{name}：面 {f} の外に頂点がある（凸でない）")
+        for k in range(len(f)):
+            ed = tuple(sorted((f[k], f[(k+1) % len(f)]))); cnt[ed] = cnt.get(ed, 0) + 1
+    if any(c != 2 for c in cnt.values()): raise ValueError(f"{name}：2 面に属さない辺がある（面の並びに穴がある）")
+    if {i for f in faces for i in f} != set(range(len(V))): raise ValueError(f"{name}：どの面にも属さない頂点がある")
+    if len(V) - len(cnt) + len(faces) != 2: raise ValueError(f"{name}：V − E + F が 2 でない")
+    return sorted(cnt)
 
 def quat(q):
     w, a, b, d = q; L = w*w + a*a + b*b + d*d
@@ -76,7 +91,12 @@ def quat(q):
 def check(d, SOL, quiet=False):
     """(0 なら成り立つ, 1 行の結果)。回転は "q"（四元数）か "R"（3 × 3 の行列）で与える"""
     PV, PN, PH, PE = solid(d["piece"], SOL); CV, CN, CH = solid(d["container"], SOL)[:3]
-    s = num(d["s"]); P = d["pieces"]; n = len(P); assert n == d["n"], "個数"
+    s = num(d["s"]); P = d["pieces"]; n = len(P)
+    if n == 0: return 1, "駒がない"                         # 空の配置を合格にしない（v1.5.1）
+    if n != d.get("n"): return 1, f"個数：駒 {n} 個、n = {d.get('n')}"
+    m = re.search(r"_n(\d+)$", str(d.get("record_id", "")))
+    if m and int(m.group(1)) != n: return 1, f"個数：駒 {n} 個、record_id は {d['record_id']}"
+    if s.sign() <= 0: return 1, "s が正でない"
     Rs = [quat([num(t) for t in p["q"]]) if "q" in p else [[num(t) for t in r] for r in p["R"]] for p in P]
     cs = [[num(t) for t in p["c"]] for p in P]
     for i, R in enumerate(Rs):                            # H(q)/|q|² は正確に直交する。行列で与えたときはここで確かめる
