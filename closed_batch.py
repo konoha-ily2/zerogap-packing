@@ -16,7 +16,11 @@ ap.add_argument("what", nargs="+"); ap.add_argument("--jobs", type=int, default=
 ap.add_argument("--redo", action="store_true"); ap.add_argument("--quick", action="store_true"); ap.add_argument("--name", default=None); ap.add_argument("--timeout", type=int, default=3600)
 args = ap.parse_args()
 
-rows = {r["record_id"]: r for r in csv.DictReader(open(os.path.join(PP, "records", "SUMMARY.csv"), encoding="utf-8"))}
+SUMF = os.path.join(PP, "records", "SUMMARY.csv")
+if not os.path.exists(SUMF):   # 取ってきたばかりの状態では無いので本家から取る（algebraic3d.py と同じ CATALOGUE_REF、v1.5.2）
+    import urllib.request; os.makedirs(os.path.dirname(SUMF), exist_ok=True)
+    urllib.request.urlretrieve(f"https://raw.githubusercontent.com/alejandrozu/platonic-packing/{os.environ.get('CATALOGUE_REF', 'main')}/records/SUMMARY.csv", SUMF)
+rows = {r["record_id"]: r for r in csv.DictReader(open(SUMF, encoding="utf-8"))}
 IMP = args.what[0] == "improved"
 CF = os.path.join(PP, "closed_forms_improved" if IMP else "closed_forms")
 files = {}

@@ -24,7 +24,8 @@ import numpy as np
 import mpmath as mp
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PP = os.path.join(HERE, "data")
-RAW = "https://raw.githubusercontent.com/alejandrozu/platonic-packing/main/"
+# 取ってくる本家の版。既定は main、環境変数 CATALOGUE_REF に commit・タグを入れると固定できる（v1.5.2）
+RAW = f"https://raw.githubusercontent.com/alejandrozu/platonic-packing/{os.environ.get('CATALOGUE_REF', 'main')}/"
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("--dps", type=int, default=120)
 ap.add_argument("--tol", type=float, default=0.0); ap.add_argument("--maxdeg", type=int, default=24)

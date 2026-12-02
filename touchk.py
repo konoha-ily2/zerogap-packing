@@ -1,6 +1,7 @@
 # 触れ合ってよい配置の厳密な検査と丸めを、多重 2 次体 Q(√2, √3, √5, …)（numfield.K）に広げたもの（2026-10-25）
 #   python touchk.py <ID>    … data/closed_forms/<ID>.json の式と配置で、丸め → 検査。結果を 1 行
 #   python touchk.py --all   … 式が多重 2 次体に入り、まだ EXACT-VALID でない記録すべて（CPU−4 並列、窓を出さない）。data/exact_touch/summary_k.tsv に書く
+#   python touchk.py --check 配置.json / --recheck [フォルダ] [並列数] … 書き出した配置を検査し直す（v1.5.1。不合格・0 本なら終了コード 1）
 # certify_touch.check と round_touch の手順はそのまま使い、数の型だけ差し替える：
 #   立体：solids_exact.json の θ（最小多項式が 1 次か 2 次）を K で表す（正十二面体・正二十面体は θ = (1 + √5)/2）
 #   閉じた式：√n（n は整数）を含む式を K に。√(…) の入れ子や 3 乗根は扱えない
